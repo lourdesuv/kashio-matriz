@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matriz Semanal — Kashio Marketing</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8f7f4; color: #1a1a18; min-height: 100vh; }
+header { padding: 20px 32px 14px; border-bottom: 1px solid #e0ddd6; background: #fff; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+header h1 { font-size: 17px; font-weight: 600; color: #1a1a18; }
+header span { font-size: 12px; color: #999; }
+.updated { font-size: 11px; color: #1D9E75; padding: 6px 32px; background: #E1F5EE; border-bottom: 1px solid #9FE1CB; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 32px; border-bottom: 1px solid #e0ddd6; background: #fff; }
+.leg { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #666; }
+.leg-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.table-wrap { overflow-x: auto; padding: 24px 32px 40px; }
+table { border-collapse: collapse; width: max-content; min-width: 100%; }
+thead th { padding: 0; vertical-align: bottom; }
+thead th:first-child { width: 110px; min-width: 110px; }
+.th-inner { padding: 8px 10px 10px; font-size: 11px; font-weight: 600; color: #333; line-height: 1.4; width: 148px; border-left: 1px solid #e0ddd6; }
+.th-top { display: flex; align-items: center; gap: 5px; margin-bottom: 4px; }
+.pri-num { font-size: 10px; font-weight: 700; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.hi  { background: #FAECE7; color: #712B13; }
+.mid { background: #FAEEDA; color: #633806; }
+.lo  { background: #F1EFE8; color: #5F5E5A; }
+.country-tag { display: inline-block; font-size: 9px; font-weight: 700; letter-spacing: .08em; padding: 2px 5px; border-radius: 3px; }
+.tag-mex { background: #EEEDFE; color: #3C3489; }
+.tag-per { background: #E1F5EE; color: #085041; }
+.tag-chi { background: #E6F1FB; color: #185fa5; }
+.tag-int { background: #F1EFE8; color: #444441; }
+tbody tr { border-top: 1px solid #e0ddd6; }
+.row-person { padding: 10px; vertical-align: top; min-width: 110px; }
+.row-name { font-size: 13px; font-weight: 600; color: #1a1a18; }
+.row-role { font-size: 11px; color: #999; margin-top: 2px; }
+td.cell { padding: 7px; vertical-align: top; border-left: 1px solid #e0ddd6; width: 148px; }
+td.cell.empty { background: #f8f7f4; }
+.task { border-radius: 5px; padding: 6px 8px; margin-bottom: 4px; cursor: pointer; transition: opacity .15s; position: relative; }
+.task:last-child { margin-bottom: 0; }
+.task:hover { opacity: .82; }
+.task-name { font-size: 11px; font-weight: 600; line-height: 1.3; }
+.task-sub { font-size: 10px; opacity: .72; margin-top: 2px; line-height: 1.3; }
+.task.done .task-name { text-decoration: line-through; opacity: .5; }
+.task.done .task-sub { opacity: .4; }
+.badge-blocker { display: inline-block; margin-top: 4px; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 3px; background: #fef3c7; color: #92400e; }
+.badge-next { display: inline-block; margin-top: 3px; font-size: 9px; font-weight: 600; padding: 2px 6px; border-radius: 3px; background: #E1F5EE; color: #085041; }
+.dep-indicator { font-size: 9px; color: #bbb; display: flex; align-items: center; gap: 3px; padding: 3px 0 1px; }
+.dep-indicator::before { content: '↓'; font-size: 10px; color: #ccc; }
+.purple { background: #EEEDFE; } .purple .task-name { color: #3C3489; } .purple .task-sub { color: #534AB7; }
+.teal   { background: #E1F5EE; } .teal   .task-name { color: #085041; } .teal   .task-sub { color: #0F6E56; }
+.blue   { background: #E6F1FB; } .blue   .task-name { color: #0C447C; } .blue   .task-sub { color: #185FA5; }
+.amber  { background: #FAEEDA; } .amber  .task-name { color: #633806; } .amber  .task-sub { color: #854F0B; }
+.coral  { background: #FAECE7; } .coral  .task-name { color: #712B13; } .coral  .task-sub { color: #993C1D; }
+.green  { background: #EAF3DE; } .green  .task-name { color: #27500A; } .green  .task-sub { color: #3B6D11; }
+.gray   { background: #F1EFE8; } .gray   .task-name { color: #444441; } .gray   .task-sub { color: #5F5E5A; }
+.pink   { background: #FBEAF0; } .pink   .task-name { color: #72243E; } .pink   .task-sub { color: #993556; }
+.note { padding: 0 32px 24px; font-size: 11px; color: #aaa; line-height: 1.6; }
+td.cell.all-done { background: #f1faf6 !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Matriz Semanal — Kashio Marketing</h1>
+  <span>Semana actual · Columnas ordenadas por prioridad estratégica</span>
+</header>
+<div class="updated">v10 · Haz clic en una tarea para marcarla como lista (tachado)</div>
+
+<div class="legend">
+  <div class="leg"><div class="leg-dot" style="background:#FAECE7;border:1px solid #D85A30"></div>Prioridad alta (1–3)</div>
+  <div class="leg"><div class="leg-dot" style="background:#FAEEDA;border:1px solid #BA7517"></div>Prioridad media (4–11)</div>
+  <div class="leg"><div class="leg-dot" style="background:#F1EFE8;border:1px solid #888780"></div>Prioridad baja (12+)</div>
+  <div class="leg"><div class="leg-dot" style="background:#fef3c7;border:1px solid #92400e"></div>Blocker</div>
+  <div class="leg"><div class="leg-dot" style="background:#E1F5EE;border:1px solid #1D9E75"></div>Próxima semana</div>
+  <div class="leg"><span style="font-size:10px;color:#aaa">↓ = depende de quien antecede</span></div>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+  <th></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num hi">1</span><span class="country-tag tag-mex">MEX</span></div>Análisis presencia online competencia</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num hi">2</span><span class="country-tag tag-per">PER</span></div>Definición ICP</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num hi">3</span><span class="country-tag tag-per">PER</span></div>Presentación Producto Payouts v1</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num mid">4</span><span class="country-tag tag-per">PER</span></div>Brochure Comercial</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num mid">5</span><span class="country-tag tag-chi">CHI</span></div>Presentación Recaudos Chile</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num mid">6</span><span class="country-tag tag-int">INT</span></div>Deck Expansión Internacional</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num mid">7</span><span class="country-tag tag-per">PER</span></div>Google Business Score etapa 2</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num mid">8</span><span class="country-tag tag-per">PER</span></div>Stand PGS 2026<br><span style="font-weight:400;color:#888;font-size:10px">17–18 Jun</span></div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num mid">9</span><span class="country-tag tag-per">PER</span></div>Kashio Konnects Q2</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num mid">10</span><span class="country-tag tag-per">PER</span></div>SEO Orgánico<br><span style="font-weight:400;color:#888;font-size:10px">+25% búsquedas vs Q1</span></div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num mid">11</span><span class="country-tag tag-per">PER</span></div>Automatización Funnel (diseño)</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num lo">12</span><span class="country-tag tag-per">PER</span></div>BBDD Perú Top 10K</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num lo">13</span><span class="country-tag tag-per">PER</span></div>Enriquecer BBDD MQLs</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num lo">14</span><span class="country-tag tag-per">PER</span></div>Integración data SUNAT</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num lo">15</span><span class="country-tag tag-mex">MEX</span></div>Campaña Recaudos Educación: ads</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num lo">16</span><span class="country-tag tag-mex">MEX</span></div>Campaña Recaudos Educación: landing</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num lo">17</span><span class="country-tag tag-per">PER</span></div>Outbound Trujillo post-evento</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num lo">18</span><span class="country-tag tag-per">PER</span></div>Ads atracción PSPs</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num lo">19</span><span class="country-tag tag-chi">CHI</span></div>Post delegación Fintech Chile</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num lo">20</span><span class="country-tag tag-per">PER</span></div>Día de la Madre — saludo clientes</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num lo">21</span><span class="country-tag tag-per">PER</span></div>Plan Orgánico — descubribles en IA</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num lo">22</span><span class="country-tag tag-per">PER</span></div>Publicidad en ChatGPT</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num lo">23</span><span class="country-tag tag-per">PER</span></div>Premios campaña gambling</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num lo">24</span><span class="country-tag tag-per">PER</span></div>Empresa Peruana del Año</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num lo">25</span><span class="country-tag tag-int">INT</span></div>SBC Americas</div></th>
+  <th><div class="th-inner"><div class="th-top"><span class="pri-num lo">26</span><span class="country-tag tag-per">PER</span></div>Repost Endeavor Miami</div></th>
+</tr>
+</thead>
+<tbody>
+
+<!-- LEO -->
+<tr>
+  <td class="row-person"><div class="row-name">Leo</div><div class="row-role">Content</div></td>
+  <!-- 1 Análisis MEX -->
+  <td class="cell">
+    <div class="task purple"><div class="task-name">Análisis LinkedIn, Google, Meta, SEO</div><div class="task-sub">Capturas de ads + posicionamiento competencia MEX</div></div>
+  </td>
+  <!-- 2 ICP -->
+  <td class="cell">
+    <div class="task purple"><div class="task-name">Avanzar definición ICP</div><div class="task-sub">Pendiente que Diego precise qué quiere</div><span class="badge-blocker">Blocker: cancha de Diego</span></div>
+  </td>
+  <!-- 3 Payouts -->
+  <td class="cell">
+    <div class="task purple"><div class="task-name">Índice v1 presentación Payouts</div><div class="task-sub">Reaprovechar presentaciones anteriores de Carlos</div></div>
+  </td>
+  <!-- 4 Brochure -->
+  <td class="cell empty"></td>
+  <!-- 5 Recaudos CHI -->
+  <td class="cell empty"></td>
+  <!-- 6 Expansión -->
+  <td class="cell empty"></td>
+  <!-- 7 Google BS -->
+  <td class="cell empty"></td>
+  <!-- 8 PGS -->
+  <td class="cell empty"></td>
+  <!-- 9 Konnects -->
+  <td class="cell empty"></td>
+  <!-- 10 SEO -->
+  <td class="cell empty"></td>
+  <!-- 11 Funnel -->
+  <td class="cell empty"></td>
+  <!-- 12 Top 10K -->
+  <td class="cell empty"></td>
+  <!-- 13 MQLs -->
+  <td class="cell empty"></td>
+  <!-- 14 SUNAT -->
+  <td class="cell empty"></td>
+  <!-- 15 MEX ads -->
+  <td class="cell">
+    <div class="task coral"><div class="task-name">Levantar observaciones</div><div class="task-sub">Feedback Diego y Alfredo</div></div>
+  </td>
+  <!-- 15 MEX landing -->
+  <td class="cell empty"></td>
+  <!-- 16 Trujillo -->
+  <td class="cell">
+    <div class="task coral"><div class="task-name">Brief Mail 1 — Agradecimiento</div><div class="task-sub">Calendly + WhatsApp César Vidal</div><span class="badge-blocker">Blocker: feedback Lourdes</span></div>
+    <div class="task coral"><div class="task-name">Brief post LinkedIn JJ Marthans</div><div class="task-sub">Highlight evento</div><span class="badge-blocker" style="display:inline-block;margin-top:4px">Blocker: feedback Lourdes</span></div>
+    <div class="task coral"><div class="task-name">Mails 2 + descargable</div><div class="task-sub">Material evento Trujillo</div></div>
+  </td>
+  <!-- 17 PSPs -->
+  <td class="cell">
+    <div class="task pink"><div class="task-name">Brief atracción leads PSPs</div><div class="task-sub">MEX y CHI<br>Obs. Diego pendientes</div><span class="badge-blocker">Blocker: obs. de Diego</span></div>
+    <div class="task pink"><div class="task-name">Copy ads PSPs</div><div class="task-sub">Mangocash, Tumipay y similares</div></div>
+  </td>
+  <!-- 19 CHI delegación -->
+  <td class="cell">
+    <div class="task teal done"><div class="task-name">Post individuales Fintech Chile</div><div class="task-sub">✓ Publicados</div></div>
+    <div class="task teal"><div class="task-name">Post Company Page — carrusel delegación</div><div class="task-sub">Nuevo · por producir</div></div>
+    <div class="dep-indicator">espera diseño Carlos</div>
+    <div class="task teal"><div class="task-name">Publicar en LinkedIn</div><div class="task-sub">Una vez aprobado diseño</div></div>
+  </td>
+  <!-- 20 Día Madre -->
+  <td class="cell">
+    <div class="task green"><div class="task-name">Brief saludo Día de la Madre</div><div class="task-sub">Derivado a Carlos para diseño</div></div>
+  </td>
+  <!-- 20 IA orgánico -->
+  <td class="cell empty"></td>
+  <!-- 21 ChatGPT ads -->
+  <td class="cell empty"></td>
+  <!-- 22 Gambling -->
+  <td class="cell empty"></td>
+  <!-- 23 EPYA -->
+  <td class="cell empty"></td>
+  <!-- 24 SBC -->
+  <td class="cell empty"></td>
+  <!-- 25 Repost -->
+  <td class="cell">
+    <div class="task green"><div class="task-name">Repost participación Antonio</div><div class="task-sub">Endeavor Miami Summit · LinkedIn</div></div>
+  </td>
+</tr>
+
+<!-- CARLOS -->
+<tr>
+  <td class="row-person"><div class="row-name">Carlos</div><div class="row-role">Diseño</div></td>
+  <!-- 1 -->
+  <td class="cell empty"></td>
+  <!-- 2 -->
+  <td class="cell empty"></td>
+  <!-- 3 Payouts -->
+  <td class="cell">
+    <div class="task purple"><div class="task-name">Material base presentaciones anteriores</div><div class="task-sub">Insumo para índice Leo</div></div>
+  </td>
+  <!-- 4 Brochure -->
+  <td class="cell">
+    <div class="task blue"><div class="task-name">Enviar a Harry</div><div class="task-sub">Brochure comercial · pendiente envío final</div></div>
+  </td>
+  <!-- 5 Recaudos CHI -->
+  <td class="cell">
+    <div class="task blue"><div class="task-name">Finalizar presentación</div><div class="task-sub">Feedback Daniel Otero pendiente</div><span class="badge-blocker">Blocker: Daniel Otero no responde</span></div>
+  </td>
+  <!-- 6 Expansión -->
+  <td class="cell">
+    <div class="task blue"><div class="task-name">Finalizar deck Expansión Internacional</div><div class="task-sub"></div></div>
+  </td>
+  <!-- 7–13 -->
+  <td class="cell empty"></td>
+  <td class="cell empty"></td>
+  <td class="cell empty"></td>
+  <td class="cell empty"></td>
+  <td class="cell empty"></td>
+  <td class="cell empty"></td>
+  <td class="cell empty"></td>
+  <!-- 14 SUNAT -->
+  <td class="cell empty"></td>
+  <!-- 15 MEX ads -->
+  <td class="cell">
+    <div class="task coral"><div class="task-name">Levantar comentarios Alfredo</div><div class="task-sub">Ads educación MEX · pendiente</div></div>
+  </td>
+  <!-- 16 MEX landing -->
+  <td class="cell">
+    <div class="task teal"><div class="task-name">Validar screenshots Demos</div><div class="task-sub">Pendiente respuesta Alfredo</div><span class="badge-blocker">Blocker: cancha de Alfredo</span></div>
+  </td>
+  <!-- 17 Trujillo -->
+  <td class="cell">
+    <div class="task coral done"><div class="task-name">Diseño material Mail 2</div><div class="task-sub">Con contenido exposición JJ Marthans</div></div>
+  </td>
+  <!-- 18 PSPs -->
+  <td class="cell">
+    <div class="task pink"><div class="task-name">Creativos ads PSPs</div><div class="task-sub">Mangocash, Tumipay y similares</div></div>
+  </td>
+  <!-- 19 CHI delegación -->
+  <td class="cell">
+    <div class="task teal done"><div class="task-name">Diseño Company Page LinkedIn</div><div class="task-sub">Delegación Fintech Chile · ✓ cerrado</div></div>
+  </td>
+  <!-- 20 Día Madre -->
+  <td class="cell">
+    <div class="task green"><div class="task-name">Diseño saludo Día de la Madre</div><div class="task-sub">Por correo a clientes · derivado de Leo</div></div>
+  </td>
+  <!-- 21 IA orgánico -->
+  <td class="cell empty"></td>
+  <!-- 22 ChatGPT -->
+  <td class="cell empty"></td>
+  <!-- 23 Gambling -->
+  <td class="cell empty"></td>
+  <!-- 24 EPYA -->
+  <td class="cell">
+    <div class="task blue"><div class="task-name">Actualizar propuesta comunicación</div><div class="task-sub">Empresa Peruana del Año</div></div>
+  </td>
+  <!-- 25 SBC -->
+  <td class="cell empty"></td>
+  <!-- 26 Repost -->
+  <td class="cell empty"></td>
+</tr>
+
+<!-- MIRKO -->
+<tr>
+  <td class="row-person"><div class="row-name">Mirko</div><div class="row-role">MKT Ops</div></td>
+  <!-- 1–10 -->
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+  <td class="cell empty"></td>
+  <!-- 11 Funnel -->
+  <td class="cell">
+    <div class="task amber"><div class="task-name">Actualizar diseño del funnel</div><div class="task-sub">Con comentarios entregados</div></div>
+    <div class="task amber"><div class="task-name">Incluir módulos WhatsApp</div><div class="task-sub">Propuesta de alcance · respuesta inmediata a leads · apoyo Daniel</div></div>
+    <div class="task amber"><div class="task-name">Plan de trabajo semanal</div><div class="task-sub">Para ejecución del proyecto</div></div>
+  </td>
+  <!-- 12 Top 10K -->
+  <td class="cell">
+    <div class="task amber"><div class="task-name">Enriquecimiento data Top 10K</div><div class="task-sub">BBDD Perú</div></div>
+    <div class="task amber"><div class="task-name">Reporte simple % enriquecido</div><div class="task-sub"><span class="badge-next">Inicio próx. semana</span></div></div>
+  </td>
+  <!-- 13 MQLs -->
+  <td class="cell">
+    <div class="task amber"><div class="task-name">Enriquecimiento histórico MQLs</div><div class="task-sub">Para ads Daniel</div></div>
+    <div class="task amber"><div class="task-name">Reporte simple % enriquecido</div><div class="task-sub"><span class="badge-next">Inicio próx. semana</span></div></div>
+  </td>
+  <!-- 14 SUNAT -->
+  <td class="cell">
+    <div class="task amber"><div class="task-name">Integración data SUNAT — Avance 1</div><div class="task-sub">Exploración para que Daniel enriquezca/filtre leads</div></div>
+  </td>
+  <!-- 15 MEX ads -->
+  <td class="cell empty"></td>
+  <!-- 16 MEX landing -->
+  <td class="cell">
+    <div class="dep-indicator">espera landing de Carlos</div>
+    <div class="task teal"><div class="task-name">Subir landing a WordPress</div><div class="task-sub">+ instalación tags tracking</div></div>
+  </td>
+  <!-- 16 Trujillo -->
+  <td class="cell">
+    <div class="task coral"><div class="task-name">Enriquecer BBDD CC Trujillo</div><div class="task-sub">Entregada por CC La Libertad</div></div>
+  </td>
+  <!-- 17–25 -->
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+</tr>
+
+<!-- DANIEL -->
+<tr>
+  <td class="row-person"><div class="row-name">Daniel</div><div class="row-role">Growth</div></td>
+  <!-- 1–9 -->
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+  <!-- 10 SEO -->
+  <td class="cell">
+    <div class="task amber"><div class="task-name">Plan SEO Orgánico</div><div class="task-sub">Meta: +25% búsquedas vs Q1</div></div>
+  </td>
+  <!-- 11 Funnel -->
+  <td class="cell empty"></td>
+  <!-- 12 Top 10K -->
+  <td class="cell">
+    <div class="dep-indicator">espera data de Mirko</div>
+    <div class="task amber"><div class="task-name">Subir correos Top 10K a pauta</div><div class="task-sub">BBDD Perú</div></div>
+  </td>
+  <!-- 13 MQLs -->
+  <td class="cell">
+    <div class="dep-indicator">espera data de Mirko</div>
+    <div class="task amber"><div class="task-name">Subir BBDD MQLs a ads</div><div class="task-sub">Histórico enriquecido</div></div>
+  </td>
+  <!-- 14 SUNAT -->
+  <td class="cell">
+    <div class="dep-indicator">espera Avance 1 de Mirko</div>
+    <div class="task amber"><div class="task-name">Enriquecer/filtrar leads con data SUNAT</div><div class="task-sub">Una vez Mirko entregue exploración</div></div>
+  </td>
+  <!-- 15 MEX ads -->
+  <td class="cell">
+    <div class="dep-indicator">espera V°B° de Leo</div>
+    <div class="task coral"><div class="task-name">Subir pauta Google y LinkedIn</div><div class="task-sub">Precedente: cierre diseños ads</div></div>
+    <div class="task coral"><div class="task-name">Subir pauta Meta</div><div class="task-sub"><span class="badge-blocker">Blocker: tarjeta corporativa Kashio</span></div></div>
+  </td>
+  <!-- 16 MEX landing -->
+  <td class="cell">
+    <div class="dep-indicator">espera tags de Mirko</div>
+    <div class="task teal"><div class="task-name">Redirigir tráfico ads</div><div class="task-sub">Hacia landing educación</div></div>
+  </td>
+  <!-- 17 Trujillo -->
+  <td class="cell">
+    <div class="task coral done"><div class="task-name">Mail 1 — envío agradecimiento</div><div class="task-sub">Esta semana</div></div>
+    <div class="task coral done"><div class="task-name">Retargeting Ads con BBDD evento</div><div class="task-sub">Trujillo / CC La Libertad</div></div>
+    <div class="dep-indicator">espera BBDD enriquecida de Mirko</div>
+    <div class="task coral"><div class="task-name">Retargeting Ads BBDD enriquecida</div><div class="task-sub">Trujillo / CC La Libertad</div></div>
+    <div class="task coral done"><div class="task-name">Reporte envío Mail 1</div><div class="task-sub"><span class="badge-next">Próxima semana</span></div></div>
+  </td>
+  <!-- 17 PSPs -->
+  <td class="cell">
+    <div class="task pink"><div class="task-name">Setup + activar pauta PSPs</div><div class="task-sub">Mangocash, Tumipay y similares</div></div>
+  </td>
+  <!-- 18–19 -->
+  <td class="cell empty"></td>
+  <td class="cell empty"></td>
+  <!-- 20 IA orgánico -->
+  <td class="cell">
+    <div class="task green"><div class="task-name">Plan orgánico para ser descubribles en IA</div><div class="task-sub">Estrategia y primeros pasos</div></div>
+  </td>
+  <!-- 21 ChatGPT -->
+  <td class="cell">
+    <div class="task green"><div class="task-name">Investigar publicidad en ChatGPT</div><div class="task-sub">Pauta y formatos disponibles</div></div>
+  </td>
+  <!-- 22–25 -->
+  <td class="cell empty"></td><td class="cell empty"></td>
+  <td class="cell empty"></td><td class="cell empty"></td>
+</tr>
+
+<!-- MINA -->
+<tr>
+  <td class="row-person"><div class="row-name">Mina</div><div class="row-role">Events & PR</div></td>
+  <!-- 1–6 -->
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+  <!-- 7 Google BS -->
+  <td class="cell">
+    <div class="task green"><div class="task-name">2da fase reputacional</div><div class="task-sub">Evaluaciones de Google · etapa clientes</div></div>
+  </td>
+  <!-- 8–26 -->
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+  <td class="cell empty"></td>
+</tr>
+
+<!-- ROMINA -->
+<tr>
+  <td class="row-person"><div class="row-name">Romina</div><div class="row-role">Events & PR</div></td>
+  <!-- 1–6 -->
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+  <!-- 7 Google BS -->
+  <td class="cell">
+    <div class="task green"><div class="task-name">Google Business Score etapa 2</div><div class="task-sub">Coordinación con clientes</div></div>
+  </td>
+  <!-- 8 PGS -->
+  <td class="cell">
+    <div class="task gray"><div class="task-name">Cierre contrato stand</div><div class="task-sub">PGS 2026 · 17–18 Jun</div></div>
+    <div class="task gray"><div class="task-name">Merch, piqueos y otros</div><div class="task-sub">Definiciones pendientes</div></div>
+    <div class="task gray"><div class="task-name">Cierre diseño materiales</div><div class="task-sub">Stand PGS</div></div>
+  </td>
+  <!-- 9 Konnects -->
+  <td class="cell">
+    <div class="task gray"><div class="task-name">Definir Kashio Konnects Q2</div><div class="task-sub">Qué eventos se implementan</div></div>
+  </td>
+  <!-- 10–21 -->
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+  <td class="cell empty"></td><td class="cell empty"></td><td class="cell empty"></td>
+  <td class="cell empty"></td>
+  <!-- 23 Gambling -->
+  <td class="cell">
+    <div class="task gray"><div class="task-name">Definir premios campaña gambling</div><div class="task-sub">Campaña uso activo</div></div>
+  </td>
+  <!-- 24 EPYA -->
+  <td class="cell">
+    <div class="task gray"><div class="task-name">Coordinaciones previas</div><div class="task-sub">Empresa Peruana del Año</div></div>
+  </td>
+  <!-- 25 SBC -->
+  <td class="cell">
+    <div class="task gray"><div class="task-name">Coordinación logística</div><div class="task-sub">Asistentes: Marlon + Franco</div></div>
+  </td>
+  <!-- 26 Repost -->
+  <td class="cell empty"></td>
+</tr>
+
+</tbody>
+</table>
+</div>
+
+<p class="note">
+  El número en cada columna indica la prioridad estratégica confirmada. Las flechas ↓ señalan dependencias. Badge amarillo = blocker pendiente de resolución. Badge verde = tarea programada para próxima semana. Haz clic en cualquier tarea para marcarla como lista (tachado).
+</p>
+
+<div style="margin:0 32px 32px;border:1px solid #e0ddd6;border-radius:8px;overflow:hidden">
+  <div style="padding:10px 14px;background:#f1efe8;border-bottom:1px solid #e0ddd6;display:flex;align-items:baseline;gap:10px">
+    <span style="font-size:12px;font-weight:700;color:#5F5E5A;letter-spacing:.04em;text-transform:uppercase">Backlog</span>
+    <span style="font-size:11px;color:#aaa">Proyectos sin prioridad asignada aún</span>
+  </div>
+  <div style="background:#fff">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-top:1px solid #f1efe8;gap:12px">
+      <div><div style="font-size:12px;font-weight:500;color:#1a1a18">Inscripción Cámara de Comercio Arequipa y Piura</div><div style="font-size:11px;color:#aaa;margin-top:2px">Mina · Events & PR</div></div>
+      <span style="font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;background:#E1F5EE;color:#085041">PER</span>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-top:1px solid #f1efe8;gap:12px">
+      <div><div style="font-size:12px;font-weight:500;color:#1a1a18">Propuesta v1 rediseño Presentación Corporativa con IA</div><div style="font-size:11px;color:#aaa;margin-top:2px">Carlos · Diseño</div></div>
+      <span style="font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;background:#F1EFE8;color:#444441">INT</span>
+    </div>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.task').forEach(t => {
+  t.addEventListener('click', () => {
+    t.classList.toggle('done');
+    const cell = t.closest('td');
+    const tasks = cell.querySelectorAll('.task');
+    const allDone = [...tasks].every(x => x.classList.contains('done'));
+    cell.classList.toggle('all-done', allDone);
+  });
+});
+</script>
+</body>
+</html>
